@@ -3,17 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>採出水鐳同位素共沉澱與結垢／污泥模擬器</title>
+  <title>採出水鐳同位素共沉澱與結垢／污泥動態模擬器</title>
   <style>
     :root {
-      --bg-color: #f4f6f9;
-      --card-bg: #ffffff;
-      --primary: #1e40af;
-      --primary-hover: #1d4ed8;
+      --bg-color: #0f172a;
+      --card-bg: #1e293b;
+      --card-light: #ffffff;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --accent-ra: #f59e0b;
+      --text-light: #f8fafc;
+      --text-muted-dark: #94a3b8;
       --text-main: #1f2937;
       --text-muted: #6b7280;
-      --border: #e5e7eb;
-      --accent-bg: #eff6ff;
+      --border-dark: #334155;
+      --border-light: #e2e8f0;
     }
 
     * {
@@ -24,25 +28,25 @@
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
-      background-color: var(--bg-color);
+      background-color: #f1f5f9;
       color: var(--text-main);
       line-height: 1.6;
-      padding: 2rem 1rem;
+      padding: 1.5rem 1rem 3rem;
     }
 
     .container {
-      max-width: 920px;
+      max-width: 1040px;
       margin: 0 auto;
     }
 
     header {
-      margin-bottom: 1.5rem;
+      margin-bottom: 1.25rem;
     }
 
     header h1 {
-      font-size: 1.5rem;
-      color: var(--primary);
-      margin-bottom: 0.35rem;
+      font-size: 1.55rem;
+      color: #1e3a8a;
+      margin-bottom: 0.3rem;
     }
 
     header p {
@@ -50,11 +54,116 @@
       color: var(--text-muted);
     }
 
+    /* 動畫畫布卡片 */
+    .sim-stage {
+      background: var(--bg-color);
+      border-radius: 12px;
+      padding: 1.25rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.18);
+      color: var(--text-light);
+    }
+
+    .stage-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .stage-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .live-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background-color: #22c55e;
+      box-shadow: 0 0 8px #22c55e;
+      animation: pulse 1.5s infinite;
+    }
+
+    .live-dot.paused {
+      background-color: #ef4444;
+      box-shadow: none;
+      animation: none;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+
+    .stage-controls {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .canvas-container {
+      position: relative;
+      width: 100%;
+      height: 360px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border-dark);
+      background: radial-gradient(circle at 50% 50%, #162238 0%, #0b1120 100%);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem 1.5rem;
+      margin-top: 0.85rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--border-dark);
+      font-size: 0.82rem;
+      color: var(--text-muted-dark);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .swatch {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .swatch-ra {
+      background: #f59e0b;
+      box-shadow: 0 0 6px #f59e0b;
+    }
+
+    .swatch-ba { background: #38bdf8; }
+    .swatch-sr { background: #34d399; }
+    .swatch-crystal {
+      background: #e2e8f0;
+      border: 2px solid #f59e0b;
+    }
+
+    /* 控制與數據卡片 */
     .card {
-      background: var(--card-bg);
-      border: 1px solid var(--border);
+      background: var(--card-light);
+      border: 1px solid var(--border-light);
       border-radius: 10px;
-      padding: 1.5rem;
+      padding: 1.4rem;
       margin-bottom: 1.5rem;
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
     }
@@ -63,13 +172,14 @@
       font-size: 1.1rem;
       margin-bottom: 1rem;
       padding-bottom: 0.5rem;
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1px solid var(--border-light);
+      color: #1e3a8a;
     }
 
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 1rem;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1rem 1.25rem;
     }
 
     .form-group {
@@ -77,11 +187,16 @@
       flex-direction: column;
     }
 
+    .label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 0.3rem;
+    }
+
     .form-group label {
       font-size: 0.85rem;
       font-weight: 600;
-      margin-bottom: 0.3rem;
-      color: var(--text-main);
     }
 
     .form-group span.unit {
@@ -89,51 +204,74 @@
       color: var(--text-muted);
     }
 
-    .form-group input {
-      padding: 0.5rem 0.75rem;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      font-size: 0.95rem;
-      transition: border-color 0.2s;
+    .input-pair {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
     }
 
-    .form-group input:focus {
+    .input-pair input[type="range"] {
+      flex: 1;
+      accent-color: #1e40af;
+      cursor: pointer;
+    }
+
+    .input-pair input[type="number"] {
+      width: 82px;
+      padding: 0.35rem 0.5rem;
+      border: 1px solid var(--border-light);
+      border-radius: 6px;
+      font-size: 0.9rem;
+      text-align: right;
+    }
+
+    .input-pair input[type="number"]:focus {
       outline: none;
       border-color: var(--primary);
+    }
+
+    button {
+      padding: 0.45rem 0.95rem;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+    }
+
+    .btn-dark {
+      background-color: #334155;
+      color: #f8fafc;
+    }
+
+    .btn-dark:hover {
+      background-color: #475569;
+    }
+
+    .btn-primary {
+      background-color: #1e40af;
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background-color: #1d4ed8;
+    }
+
+    .btn-secondary {
+      background-color: #e2e8f0;
+      color: var(--text-main);
+    }
+
+    .btn-secondary:hover {
+      background-color: #cbd5e1;
     }
 
     .actions {
       margin-top: 1.25rem;
       display: flex;
+      flex-wrap: wrap;
       gap: 0.75rem;
-    }
-
-    button {
-      padding: 0.55rem 1.2rem;
-      border-radius: 6px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      cursor: pointer;
-      border: none;
-      transition: background-color 0.2s;
-    }
-
-    .btn-primary {
-      background-color: var(--primary);
-      color: #ffffff;
-    }
-
-    .btn-primary:hover {
-      background-color: var(--primary-hover);
-    }
-
-    .btn-secondary {
-      background-color: #e5e7eb;
-      color: var(--text-main);
-    }
-
-    .btn-secondary:hover {
-      background-color: #d1d5db;
     }
 
     .table-wrapper {
@@ -149,12 +287,12 @@
 
     th, td {
       padding: 0.85rem 1rem;
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1px solid var(--border-light);
     }
 
     th {
-      background-color: var(--accent-bg);
-      color: var(--primary);
+      background-color: #eff6ff;
+      color: #1e3a8a;
       font-weight: 600;
       white-space: nowrap;
     }
@@ -165,12 +303,12 @@
     }
 
     tbody tr:hover {
-      background-color: #f9fafb;
+      background-color: #f8fafc;
     }
 
     .meta-info {
       margin-top: 1rem;
-      font-size: 0.85rem;
+      font-size: 0.88rem;
       color: var(--text-muted);
       display: flex;
       flex-wrap: wrap;
@@ -181,51 +319,118 @@
 <body>
   <div class="container">
     <header>
-      <h1>採出水鐳同位素共沉澱與結垢／污泥模擬器</h1>
-      <p>模擬採出水中 <sup>226</sup>Ra 與 Ba<sup>2+</sup> / Sr<sup>2+</sup> 共沉澱，並評估管壁結垢（Scales）與設備底部污泥（Sludges）的活度分配。</p>
+      <h1>採出水鐳同位素共沉澱與結垢／污泥動態模擬器</h1>
+      <p>即時視覺化 <sup>226</sup>Ra 與 Ba<sup>2+</sup> / Sr<sup>2+</sup> 共沉澱微粒流場，並比較管壁結垢（Scales）與設備底部污泥（Sludges）之活度分配。</p>
     </header>
 
+    <!-- 動態模擬視窗 -->
+    <section class="sim-stage">
+      <div class="stage-header">
+        <div class="stage-title">
+          <span class="live-dot" id="live-dot"></span>
+          <span>管道與分離設備內壁沉積動態模擬</span>
+        </div>
+        <div class="stage-controls">
+          <button type="button" class="btn-dark" id="toggle-anim-btn" onclick="toggleAnimation()">暫停動畫</button>
+          <button type="button" class="btn-dark" onclick="clearDeposits()">清除累積沉積物</button>
+        </div>
+      </div>
+
+      <div class="canvas-container">
+        <canvas id="simCanvas"></canvas>
+      </div>
+
+      <div class="legend">
+        <div class="legend-item"><span class="swatch swatch-ra"></span> 溶解態 ²²⁶Ra²⁺ 離子</div>
+        <div class="legend-item"><span class="swatch swatch-ba"></span> 鋇離子 Ba²⁺</div>
+        <div class="legend-item"><span class="swatch swatch-sr"></span> 鍶離子 Sr²⁺</div>
+        <div class="legend-item"><span class="swatch swatch-crystal"></span> 共沉澱晶體 Ba(Ra)SO₄ / Sr(Ra)SO₄</div>
+      </div>
+    </section>
+
+    <!-- 參數設定卡片 -->
     <section class="card">
-      <h2>水質與共沉澱參數設定</h2>
+      <h2>水質與共沉澱參數設定（拖曳滑桿即時影響動畫與數值）</h2>
       <div class="grid">
         <div class="form-group">
-          <label for="ba_initial">初始鋇濃度 Ba²⁺ <span class="unit">(mg/L)</span></label>
-          <input type="number" id="ba_initial" value="150.0" step="1" min="0" />
+          <div class="label-row">
+            <label for="ba_initial">初始鋇濃度 Ba²⁺ <span class="unit">(mg/L)</span></label>
+          </div>
+          <div class="input-pair">
+            <input type="range" id="ba_initial_range" min="0" max="500" step="5" value="150" />
+            <input type="number" id="ba_initial" value="150.0" step="5" min="0" />
+          </div>
         </div>
+
         <div class="form-group">
-          <label for="sr_initial">初始鍶濃度 Sr²⁺ <span class="unit">(mg/L)</span></label>
-          <input type="number" id="sr_initial" value="400.0" step="1" min="0" />
+          <div class="label-row">
+            <label for="sr_initial">初始鍶濃度 Sr²⁺ <span class="unit">(mg/L)</span></label>
+          </div>
+          <div class="input-pair">
+            <input type="range" id="sr_initial_range" min="0" max="1000" step="10" value="400" />
+            <input type="number" id="sr_initial" value="400.0" step="10" min="0" />
+          </div>
         </div>
+
         <div class="form-group">
-          <label for="ra226_initial">初始 ²²⁶Ra 活度 <span class="unit">(Bq/L)</span></label>
-          <input type="number" id="ra226_initial" value="25.0" step="0.5" min="0" />
+          <div class="label-row">
+            <label for="ra226_initial">初始 ²²⁶Ra 活度 <span class="unit">(Bq/L)</span></label>
+          </div>
+          <div class="input-pair">
+            <input type="range" id="ra226_initial_range" min="0" max="100" step="1" value="25" />
+            <input type="number" id="ra226_initial" value="25.0" step="1" min="0" />
+          </div>
         </div>
+
         <div class="form-group">
-          <label for="precip_fraction">硫酸鹽沉澱率 <span class="unit">(0 ~ 1)</span></label>
-          <input type="number" id="precip_fraction" value="0.85" step="0.01" min="0" max="1" />
+          <div class="label-row">
+            <label for="precip_fraction">硫酸鹽沉澱率 <span class="unit">(0 ~ 1)</span></label>
+          </div>
+          <div class="input-pair">
+            <input type="range" id="precip_fraction_range" min="0" max="1" step="0.01" value="0.85" />
+            <input type="number" id="precip_fraction" value="0.85" step="0.01" min="0" max="1" />
+          </div>
         </div>
+
         <div class="form-group">
-          <label for="scale_ratio">管壁結垢附著比例 <span class="unit">(0 ~ 1)</span></label>
-          <input type="number" id="scale_ratio" value="0.65" step="0.01" min="0" max="1" />
+          <div class="label-row">
+            <label for="scale_ratio">管壁結垢附著比例 <span class="unit">(0 ~ 1)</span></label>
+          </div>
+          <div class="input-pair">
+            <input type="range" id="scale_ratio_range" min="0" max="1" step="0.01" value="0.65" />
+            <input type="number" id="scale_ratio" value="0.65" step="0.01" min="0" max="1" />
+          </div>
         </div>
+
         <div class="form-group">
-          <label for="d_ba">Ra 在 BaSO₄ 分配係數 <span class="unit">(D_Ba)</span></label>
-          <input type="number" id="d_ba" value="1.8" step="0.05" min="0" />
+          <div class="label-row">
+            <label for="d_ba">Ra 在 BaSO₄ 分配係數 <span class="unit">(D_Ba)</span></label>
+          </div>
+          <div class="input-pair">
+            <input type="range" id="d_ba_range" min="0.1" max="3.0" step="0.05" value="1.8" />
+            <input type="number" id="d_ba" value="1.8" step="0.05" min="0" />
+          </div>
         </div>
+
         <div class="form-group">
-          <label for="d_sr">Ra 在 SrSO₄ 分配係數 <span class="unit">(D_Sr)</span></label>
-          <input type="number" id="d_sr" value="0.03" step="0.01" min="0" />
+          <div class="label-row">
+            <label for="d_sr">Ra 在 SrSO₄ 分配係數 <span class="unit">(D_Sr)</span></label>
+          </div>
+          <div class="input-pair">
+            <input type="range" id="d_sr_range" min="0.01" max="0.5" step="0.01" value="0.03" />
+            <input type="number" id="d_sr" value="0.03" step="0.01" min="0" />
+          </div>
         </div>
       </div>
 
       <div class="actions">
-        <button type="button" class="btn-primary" onclick="runSimulation()">執行模擬計算</button>
-        <button type="button" class="btn-secondary" onclick="resetDefaults()">重設預設值</button>
+        <button type="button" class="btn-secondary" onclick="resetDefaults()">重設預設參數</button>
       </div>
     </section>
 
+    <!-- 數值模擬結果表 -->
     <section class="card">
-      <h2>採出水鐳同位素共沉澱與沉積模擬結果</h2>
+      <h2>採出水鐳同位素共沉澱與沉積量化結果</h2>
       <div class="table-wrapper">
         <table>
           <thead>
@@ -254,33 +459,27 @@
       d_sr: 0.03
     };
 
-    function simulateRaCoprecipitation({
-      ba_initial_mg_l,
-      sr_initial_mg_l,
-      ra226_initial_bq_l,
-      precipitation_fraction,
-      scale_attachment_ratio,
-      d_ba,
-      d_sr
-    }) {
-      // 計算沉澱的 BaSO4 與 SrSO4 質量 (mg/L) -> 換算為 kg/m3
-      const ba_precip_kg = (ba_initial_mg_l * precipitation_fraction) * (233.39 / 137.33) * 1e-3;
-      const sr_precip_kg = (sr_initial_mg_l * precipitation_fraction) * (183.68 / 87.62) * 1e-3;
+    let currentParams = { ...DEFAULTS };
+    let latestResult = null;
+    let isRunning = true;
+
+    // 量化計算核心（對應原 Python 演算法）
+    function simulateRaCoprecipitation(p) {
+      const ba_precip_kg = (p.ba_initial * p.precip_fraction) * (233.39 / 137.33) * 1e-3;
+      const sr_precip_kg = (p.sr_initial * p.precip_fraction) * (183.68 / 87.62) * 1e-3;
       const total_solid_kg = ba_precip_kg + sr_precip_kg;
 
-      // 依據加權分配係數估算共沉澱進入固相的 226Ra 活度 (Bq/m3)
       const effective_removal = Math.min(
         0.99,
-        precipitation_fraction * (d_ba * 0.45 + d_sr * 0.15)
+        p.precip_fraction * (p.d_ba * 0.45 + p.d_sr * 0.15)
       );
-      const ra_solid_bq_m3 = (ra226_initial_bq_l * 1000.0) * effective_removal;
+      const ra_solid_bq_m3 = (p.ra226_initial * 1000.0) * effective_removal;
 
-      // 依流場條件分配至結垢 (Scales) 與污泥 (Sludges)
-      const scale_mass = total_solid_kg * scale_attachment_ratio;
-      const sludge_mass = total_solid_kg * (1.0 - scale_attachment_ratio);
+      const scale_mass = total_solid_kg * p.scale_ratio;
+      const sludge_mass = total_solid_kg * (1.0 - p.scale_ratio);
 
-      const scale_ra_bq = ra_solid_bq_m3 * scale_attachment_ratio;
-      const sludge_ra_bq = ra_solid_bq_m3 * (1.0 - scale_attachment_ratio);
+      const scale_ra_bq = ra_solid_bq_m3 * p.scale_ratio;
+      const sludge_ra_bq = ra_solid_bq_m3 * (1.0 - p.scale_ratio);
 
       const scale_specific = scale_mass > 0 ? scale_ra_bq / (scale_mass * 1000) : 0;
       const sludge_specific = sludge_mass > 0 ? sludge_ra_bq / (sludge_mass * 1000) : 0;
@@ -288,6 +487,10 @@
       return {
         effective_removal,
         total_solid_kg,
+        scale_mass,
+        sludge_mass,
+        scale_specific,
+        sludge_specific,
         rows: [
           {
             type: "結垢 (Scales - 管壁內側)",
@@ -305,20 +508,21 @@
       };
     }
 
-    function runSimulation() {
-      const params = {
-        ba_initial_mg_l: parseFloat(document.getElementById("ba_initial").value) || 0,
-        sr_initial_mg_l: parseFloat(document.getElementById("sr_initial").value) || 0,
-        ra226_initial_bq_l: parseFloat(document.getElementById("ra226_initial").value) || 0,
-        precipitation_fraction: parseFloat(document.getElementById("precip_fraction").value) || 0,
-        scale_attachment_ratio: parseFloat(document.getElementById("scale_ratio").value) || 0,
-        d_ba: parseFloat(document.getElementById("d_ba").value) || 0,
-        d_sr: parseFloat(document.getElementById("d_sr").value) || 0
+    function updateCalculation() {
+      currentParams = {
+        ba_initial: Math.max(0, parseFloat(document.getElementById("ba_initial").value) || 0),
+        sr_initial: Math.max(0, parseFloat(document.getElementById("sr_initial").value) || 0),
+        ra226_initial: Math.max(0, parseFloat(document.getElementById("ra226_initial").value) || 0),
+        precip_fraction: Math.min(1, Math.max(0, parseFloat(document.getElementById("precip_fraction").value) || 0)),
+        scale_ratio: Math.min(1, Math.max(0, parseFloat(document.getElementById("scale_ratio").value) || 0)),
+        d_ba: Math.max(0, parseFloat(document.getElementById("d_ba").value) || 0),
+        d_sr: Math.max(0, parseFloat(document.getElementById("d_sr").value) || 0)
       };
 
-      const result = simulateRaCoprecipitation(params);
+      latestResult = simulateRaCoprecipitation(currentParams);
+
       const tbody = document.getElementById("result-body");
-      tbody.innerHTML = result.rows
+      tbody.innerHTML = latestResult.rows
         .map(
           (row) => `
           <tr>
@@ -332,23 +536,352 @@
         .join("");
 
       document.getElementById("meta-info").innerHTML = `
-        <span>總固相沉澱量：<strong>${result.total_solid_kg.toFixed(4)} kg/m³</strong></span>
-        <span>有效 ²²⁶Ra 共沉澱移除率：<strong>${(result.effective_removal * 100).toFixed(2)}%</strong></span>
+        <span>總固相沉澱量：<strong>${latestResult.total_solid_kg.toFixed(4)} kg/m³</strong></span>
+        <span>有效 ²²⁶Ra 共沉澱移除率：<strong>${(latestResult.effective_removal * 100).toFixed(2)}%</strong></span>
       `;
     }
+
+    // 綁定滑桿與數字輸入框雙向同步
+    Object.keys(DEFAULTS).forEach((key) => {
+      const numInput = document.getElementById(key);
+      const rangeInput = document.getElementById(`${key}_range`);
+
+      numInput.addEventListener("input", () => {
+        rangeInput.value = numInput.value;
+        updateCalculation();
+      });
+
+      rangeInput.addEventListener("input", () => {
+        numInput.value = rangeInput.value;
+        updateCalculation();
+      });
+    });
 
     function resetDefaults() {
       Object.entries(DEFAULTS).forEach(([key, val]) => {
         document.getElementById(key).value = val;
+        document.getElementById(`${key}_range`).value = val;
       });
-      runSimulation();
+      updateCalculation();
     }
 
-    // 頁面載入與輸入變動時自動更新
-    document.querySelectorAll("input").forEach((input) => {
-      input.addEventListener("input", runSimulation);
+    /* ==========================================
+       HTML5 Canvas 流體與共沉澱微粒動畫引擎
+       ========================================== */
+    const canvas = document.getElementById("simCanvas");
+    const ctx = canvas.getContext("2d");
+    let width = 0;
+    let height = 0;
+    let particles = [];
+    let scaleThicknessTop = [];
+    let scaleThicknessBottom = [];
+    let sludgeHeight = [];
+    let pulsePhase = 0;
+    const BINS = 48;
+
+    function resizeCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      width = rect.width;
+      height = rect.height;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function clearDeposits() {
+      scaleThicknessTop = new Array(BINS).fill(2);
+      scaleThicknessBottom = new Array(BINS).fill(2);
+      sludgeHeight = new Array(BINS).fill(2);
+      particles = [];
+    }
+
+    function toggleAnimation() {
+      isRunning = !isRunning;
+      const btn = document.getElementById("toggle-anim-btn");
+      const dot = document.getElementById("live-dot");
+      btn.textContent = isRunning ? "暫停動畫" : "繼續動畫";
+      dot.classList.toggle("paused", !isRunning);
+    }
+
+    // 幾何區域定義：左側為輸送管道，右側為分離器槽體
+    function getGeometry() {
+      const pipeEndX = width * 0.58;
+      const pipeTopY = height * 0.28;
+      const pipeBottomY = height * 0.72;
+      const tankTopY = height * 0.14;
+      const tankBottomY = height * 0.88;
+      const tankRightX = width - 24;
+      return { pipeEndX, pipeTopY, pipeBottomY, tankTopY, tankBottomY, tankRightX };
+    }
+
+    function spawnParticles() {
+      const geo = getGeometry();
+      // 根據濃度動態調整生成頻率
+      const totalConc = currentParams.ba_initial + currentParams.sr_initial;
+      const spawnProb = Math.min(0.85, 0.25 + totalConc / 1500);
+
+      if (Math.random() < spawnProb && particles.length < 220) {
+        const baRatio = totalConc > 0 ? currentParams.ba_initial / totalConc : 0.5;
+        const raProb = Math.min(0.45, 0.08 + currentParams.ra226_initial / 220);
+
+        let type = "sr";
+        if (Math.random() < raProb) {
+          type = "ra";
+        } else if (Math.random() < baRatio) {
+          type = "ba";
+        }
+
+        const y = geo.pipeTopY + 14 + Math.random() * (geo.pipeBottomY - geo.pipeTopY - 28);
+        particles.push({
+          x: 16,
+          y,
+          vx: 1.5 + Math.random() * 0.9,
+          vy: (Math.random() - 0.5) * 0.35,
+          type, // 'ba' | 'sr' | 'ra' | 'crystal'
+          hasRa: type === "ra",
+          target: Math.random() < currentParams.scale_ratio ? "scale" : "sludge",
+          wallSide: Math.random() < 0.5 ? "top" : "bottom",
+          size: type === "ra" ? 3.5 : 3.2
+        });
+      }
+    }
+
+    function updateParticles() {
+      const geo = getGeometry();
+      const reactionX = width * 0.24; // 壓降／溫降觸發共沉澱位置
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+
+        // 進入反應區後，依沉澱率轉化為共沉澱晶體
+        if (p.type !== "crystal" && p.x > reactionX) {
+          if (Math.random() < currentParams.precip_fraction * 0.06) {
+            p.type = "crystal";
+            p.size = 4.6;
+            // 依據有效移除率決定晶體是否攜帶 226Ra
+            if (!p.hasRa && latestResult && Math.random() < latestResult.effective_removal) {
+              p.hasRa = true;
+            }
+          }
+        }
+
+        // 在管道段內的運動
+        if (p.x < geo.pipeEndX) {
+          p.x += p.vx;
+          if (p.type === "crystal" && p.target === "scale") {
+            // 結垢傾向顆粒向管壁遷移
+            const pull = p.wallSide === "top" ? -0.45 : 0.45;
+            p.vy += pull * 0.08;
+          }
+          p.y += p.vy;
+
+          // 撞擊上下管壁
+          const binIdx = Math.min(
+            BINS - 1,
+            Math.max(0, Math.floor((p.x / geo.pipeEndX) * BINS))
+          );
+          const topLimit = geo.pipeTopY + scaleThicknessTop[binIdx];
+          const bottomLimit = geo.pipeBottomY - scaleThicknessBottom[binIdx];
+
+          if (p.y <= topLimit) {
+            if (p.type === "crystal" && p.target === "scale") {
+              scaleThicknessTop[binIdx] = Math.min(26, scaleThicknessTop[binIdx] + 0.35);
+              particles.splice(i, 1);
+              continue;
+            } else {
+              p.y = topLimit + 1;
+              p.vy = Math.abs(p.vy);
+            }
+          } else if (p.y >= bottomLimit) {
+            if (p.type === "crystal" && p.target === "scale") {
+              scaleThicknessBottom[binIdx] = Math.min(26, scaleThicknessBottom[binIdx] + 0.35);
+              particles.splice(i, 1);
+              continue;
+            } else {
+              p.y = bottomLimit - 1;
+              p.vy = -Math.abs(p.vy);
+            }
+          }
+        } else {
+          // 進入右側低流速分離槽：水平減速，晶體受重力下沉
+          p.vx *= 0.975;
+          p.vx = Math.max(0.35, p.vx);
+          p.x += p.vx;
+
+          if (p.type === "crystal") {
+            p.vy = Math.min(1.4, p.vy + 0.045);
+          } else {
+            p.vy += (Math.random() - 0.5) * 0.08;
+            p.vy *= 0.95;
+          }
+          p.y += p.vy;
+
+          // 槽體上邊界反彈
+          if (p.y < geo.tankTopY + 8) {
+            p.y = geo.tankTopY + 8;
+            p.vy = Math.abs(p.vy);
+          }
+
+          // 槽體底部沉積為污泥 (Sludges)
+          const tankWidth = geo.tankRightX - geo.pipeEndX;
+          const sBin = Math.min(
+            BINS - 1,
+            Math.max(0, Math.floor(((p.x - geo.pipeEndX) / tankWidth) * BINS))
+          );
+          const floorLimit = geo.tankBottomY - sludgeHeight[sBin];
+
+          if (p.y >= floorLimit) {
+            if (p.type === "crystal") {
+              sludgeHeight[sBin] = Math.min(48, sludgeHeight[sBin] + 0.55);
+              particles.splice(i, 1);
+              continue;
+            } else {
+              p.y = floorLimit - 2;
+              p.vy = -Math.abs(p.vy) * 0.5;
+            }
+          }
+
+          // 流出右側出口
+          if (p.x > geo.tankRightX) {
+            particles.splice(i, 1);
+          }
+        }
+      }
+    }
+
+    function drawScene() {
+      ctx.clearRect(0, 0, width, height);
+      const geo = getGeometry();
+      pulsePhase += 0.06;
+
+      // 1. 繪製共沉澱反應區背景提示帶
+      const reactionX = width * 0.24;
+      const grad = ctx.createLinearGradient(reactionX - 20, 0, reactionX + 60, 0);
+      grad.addColorStop(0, "rgba(59, 130, 246, 0)");
+      grad.addColorStop(0.5, "rgba(59, 130, 246, 0.14)");
+      grad.addColorStop(1, "rgba(59, 130, 246, 0)");
+      ctx.fillStyle = grad;
+      ctx.fillRect(reactionX - 20, geo.pipeTopY, 80, geo.pipeBottomY - geo.pipeTopY);
+
+      ctx.fillStyle = "#60a5fa";
+      ctx.font = "12px sans-serif";
+      ctx.fillText("▼ 壓降／溫降共沉澱區", reactionX - 18, geo.pipeTopY - 12);
+
+      // 2. 繪製管道與分離器外殼
+      ctx.strokeStyle = "#64748b";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      // 上管壁 -> 分離槽頂部
+      ctx.moveTo(10, geo.pipeTopY);
+      ctx.lineTo(geo.pipeEndX, geo.pipeTopY);
+      ctx.lineTo(geo.pipeEndX, geo.tankTopY);
+      ctx.lineTo(geo.tankRightX, geo.tankTopY);
+      ctx.lineTo(geo.tankRightX, geo.pipeTopY + 12);
+      // 下管壁 -> 分離槽底部
+      ctx.moveTo(10, geo.pipeBottomY);
+      ctx.lineTo(geo.pipeEndX, geo.pipeBottomY);
+      ctx.lineTo(geo.pipeEndX, geo.tankBottomY);
+      ctx.lineTo(geo.tankRightX, geo.tankBottomY);
+      ctx.lineTo(geo.tankRightX, geo.pipeBottomY - 12);
+      ctx.stroke();
+
+      // 3. 繪製管壁結垢層 (Scales) 與放射性光暈
+      const glowAlpha = latestResult
+        ? Math.min(0.65, 0.12 + latestResult.scale_specific / 120) * (0.75 + 0.25 * Math.sin(pulsePhase))
+        : 0.2;
+
+      const binW = (geo.pipeEndX - 10) / BINS;
+      for (let b = 0; b < BINS; b++) {
+        const bx = 10 + b * binW;
+        // 上壁結垢
+        ctx.fillStyle = "#cbd5e1";
+        ctx.fillRect(bx, geo.pipeTopY + 1.5, binW + 0.5, scaleThicknessTop[b]);
+        ctx.fillStyle = `rgba(245, 158, 11, ${glowAlpha})`;
+        ctx.fillRect(bx, geo.pipeTopY + 1.5, binW + 0.5, scaleThicknessTop[b]);
+
+        // 下壁結垢
+        ctx.fillStyle = "#cbd5e1";
+        ctx.fillRect(bx, geo.pipeBottomY - 1.5 - scaleThicknessBottom[b], binW + 0.5, scaleThicknessBottom[b]);
+        ctx.fillStyle = `rgba(245, 158, 11, ${glowAlpha})`;
+        ctx.fillRect(bx, geo.pipeBottomY - 1.5 - scaleThicknessBottom[b], binW + 0.5, scaleThicknessBottom[b]);
+      }
+
+      // 4. 繪製分離槽底部污泥層 (Sludges)
+      const sludgeGlow = latestResult
+        ? Math.min(0.65, 0.12 + latestResult.sludge_specific / 120) * (0.75 + 0.25 * Math.cos(pulsePhase))
+        : 0.2;
+      const tankW = geo.tankRightX - geo.pipeEndX;
+      const sBinW = tankW / BINS;
+      for (let b = 0; b < BINS; b++) {
+        const sx = geo.pipeEndX + b * sBinW;
+        const sh = sludgeHeight[b];
+        ctx.fillStyle = "#475569";
+        ctx.fillRect(sx, geo.tankBottomY - 1.5 - sh, sBinW + 0.5, sh);
+        ctx.fillStyle = `rgba(245, 158, 11, ${sludgeGlow})`;
+        ctx.fillRect(sx, geo.tankBottomY - 1.5 - sh, sBinW + 0.5, sh);
+      }
+
+      // 5. 繪製流體中的離子與共沉澱晶體
+      for (const p of particles) {
+        ctx.beginPath();
+        if (p.type === "crystal") {
+          // 菱形晶體顆粒
+          ctx.moveTo(p.x, p.y - p.size);
+          ctx.lineTo(p.x + p.size, p.y);
+          ctx.lineTo(p.x, p.y + p.size);
+          ctx.lineTo(p.x - p.size, p.y);
+          ctx.closePath();
+          ctx.fillStyle = "#f1f5f9";
+          ctx.fill();
+          if (p.hasRa) {
+            ctx.strokeStyle = "#f59e0b";
+            ctx.lineWidth = 1.6;
+            ctx.stroke();
+          }
+        } else {
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          if (p.type === "ra") {
+            ctx.fillStyle = "#f59e0b";
+            ctx.shadowColor = "#f59e0b";
+            ctx.shadowBlur = 8;
+          } else if (p.type === "ba") {
+            ctx.fillStyle = "#38bdf8";
+            ctx.shadowBlur = 0;
+          } else {
+            ctx.fillStyle = "#34d399";
+            ctx.shadowBlur = 0;
+          }
+          ctx.fill();
+          ctx.shadowBlur = 0;
+        }
+      }
+
+      // 6. 區域文字標註
+      ctx.fillStyle = "#e2e8f0";
+      ctx.font = "bold 13px sans-serif";
+      ctx.fillText("採出水流入 →", 18, (geo.pipeTopY + geo.pipeBottomY) / 2 + 4);
+      ctx.fillText("管壁結垢 (Scales)", width * 0.34, geo.pipeBottomY + 22);
+      ctx.fillText("分離設備低流速沉降區", geo.pipeEndX + 18, geo.tankTopY + 22);
+      ctx.fillText("設備底部污泥 (Sludges)", geo.pipeEndX + 18, geo.tankBottomY + 20);
+    }
+
+    function loop() {
+      if (isRunning) {
+        spawnParticles();
+        updateParticles();
+      }
+      drawScene();
+      requestAnimationFrame(loop);
+    }
+
+    window.addEventListener("resize", resizeCanvas);
+    window.addEventListener("DOMContentLoaded", () => {
+      resizeCanvas();
+      clearDeposits();
+      updateCalculation();
+      loop();
     });
-    window.addEventListener("DOMContentLoaded", runSimulation);
   </script>
 </body>
 </html>
