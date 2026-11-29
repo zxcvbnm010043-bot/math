@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>採出水鐳同位素共沉澱與結垢／污泥模擬器</title>
+  <style>
+    :root {
+      --bg-color: #f4f6f9;
+      --card-bg: #ffffff;
+      --primary: #1e40af;
+      --primary-hover: #1d4ed8;
+      --text-main: #1f2937;
+      --text-muted: #6b7280;
+      --border: #e5e7eb;
+      --accent-bg: #eff6ff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      line-height: 1.6;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 1.5rem;
+    }
+
+    header h1 {
+      font-size: 1.5rem;
+      color: var(--primary);
+      margin-bottom: 0.35rem;
+    }
+
+    header p {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    }
+
+    .card h2 {
+      font-size: 1.1rem;
+      margin-bottom: 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .form-group label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 0.3rem;
+      color: var(--text-main);
+    }
+
+    .form-group span.unit {
+      font-weight: 400;
+      color: var(--text-muted);
+    }
+
+    .form-group input {
+      padding: 0.5rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.95rem;
+      transition: border-color 0.2s;
+    }
+
+    .form-group input:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .actions {
+      margin-top: 1.25rem;
+      display: flex;
+      gap: 0.75rem;
+    }
+
+    button {
+      padding: 0.55rem 1.2rem;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: background-color 0.2s;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background-color: #e5e7eb;
+      color: var(--text-main);
+    }
+
+    .btn-secondary:hover {
+      background-color: #d1d5db;
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: right;
+      font-size: 0.95rem;
+    }
+
+    th, td {
+      padding: 0.85rem 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background-color: var(--accent-bg);
+      color: var(--primary);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    th:first-child, td:first-child {
+      text-align: left;
+      font-weight: 600;
+    }
+
+    tbody tr:hover {
+      background-color: #f9fafb;
+    }
+
+    .meta-info {
+      margin-top: 1rem;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>採出水鐳同位素共沉澱與結垢／污泥模擬器</h1>
+      <p>模擬採出水中 <sup>226</sup>Ra 與 Ba<sup>2+</sup> / Sr<sup>2+</sup> 共沉澱，並評估管壁結垢（Scales）與設備底部污泥（Sludges）的活度分配。</p>
+    </header>
+
+    <section class="card">
+      <h2>水質與共沉澱參數設定</h2>
+      <div class="grid">
+        <div class="form-group">
+          <label for="ba_initial">初始鋇濃度 Ba²⁺ <span class="unit">(mg/L)</span></label>
+          <input type="number" id="ba_initial" value="150.0" step="1" min="0" />
+        </div>
+        <div class="form-group">
+          <label for="sr_initial">初始鍶濃度 Sr²⁺ <span class="unit">(mg/L)</span></label>
+          <input type="number" id="sr_initial" value="400.0" step="1" min="0" />
+        </div>
+        <div class="form-group">
+          <label for="ra226_initial">初始 ²²⁶Ra 活度 <span class="unit">(Bq/L)</span></label>
+          <input type="number" id="ra226_initial" value="25.0" step="0.5" min="0" />
+        </div>
+        <div class="form-group">
+          <label for="precip_fraction">硫酸鹽沉澱率 <span class="unit">(0 ~ 1)</span></label>
+          <input type="number" id="precip_fraction" value="0.85" step="0.01" min="0" max="1" />
+        </div>
+        <div class="form-group">
+          <label for="scale_ratio">管壁結垢附著比例 <span class="unit">(0 ~ 1)</span></label>
+          <input type="number" id="scale_ratio" value="0.65" step="0.01" min="0" max="1" />
+        </div>
+        <div class="form-group">
+          <label for="d_ba">Ra 在 BaSO₄ 分配係數 <span class="unit">(D_Ba)</span></label>
+          <input type="number" id="d_ba" value="1.8" step="0.05" min="0" />
+        </div>
+        <div class="form-group">
+          <label for="d_sr">Ra 在 SrSO₄ 分配係數 <span class="unit">(D_Sr)</span></label>
+          <input type="number" id="d_sr" value="0.03" step="0.01" min="0" />
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn-primary" onclick="runSimulation()">執行模擬計算</button>
+        <button type="button" class="btn-secondary" onclick="resetDefaults()">重設預設值</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>採出水鐳同位素共沉澱與沉積模擬結果</h2>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>沉積物類型</th>
+              <th>固相生成量 (kg/m³ 採出水)</th>
+              <th>²²⁶Ra 總活度 (Bq/m³ 採出水)</th>
+              <th>²²⁶Ra 比活度 (Bq/g)</th>
+            </tr>
+          </thead>
+          <tbody id="result-body"></tbody>
+        </table>
+      </div>
+      <div class="meta-info" id="meta-info"></div>
+    </section>
+  </div>
+
+  <script>
+    const DEFAULTS = {
+      ba_initial: 150.0,
+      sr_initial: 400.0,
+      ra226_initial: 25.0,
+      precip_fraction: 0.85,
+      scale_ratio: 0.65,
+      d_ba: 1.8,
+      d_sr: 0.03
+    };
+
+    function simulateRaCoprecipitation({
+      ba_initial_mg_l,
+      sr_initial_mg_l,
+      ra226_initial_bq_l,
+      precipitation_fraction,
+      scale_attachment_ratio,
+      d_ba,
+      d_sr
+    }) {
+      // 計算沉澱的 BaSO4 與 SrSO4 質量 (mg/L) -> 換算為 kg/m3
+      const ba_precip_kg = (ba_initial_mg_l * precipitation_fraction) * (233.39 / 137.33) * 1e-3;
+      const sr_precip_kg = (sr_initial_mg_l * precipitation_fraction) * (183.68 / 87.62) * 1e-3;
+      const total_solid_kg = ba_precip_kg + sr_precip_kg;
+
+      // 依據加權分配係數估算共沉澱進入固相的 226Ra 活度 (Bq/m3)
+      const effective_removal = Math.min(
+        0.99,
+        precipitation_fraction * (d_ba * 0.45 + d_sr * 0.15)
+      );
+      const ra_solid_bq_m3 = (ra226_initial_bq_l * 1000.0) * effective_removal;
+
+      // 依流場條件分配至結垢 (Scales) 與污泥 (Sludges)
+      const scale_mass = total_solid_kg * scale_attachment_ratio;
+      const sludge_mass = total_solid_kg * (1.0 - scale_attachment_ratio);
+
+      const scale_ra_bq = ra_solid_bq_m3 * scale_attachment_ratio;
+      const sludge_ra_bq = ra_solid_bq_m3 * (1.0 - scale_attachment_ratio);
+
+      const scale_specific = scale_mass > 0 ? scale_ra_bq / (scale_mass * 1000) : 0;
+      const sludge_specific = sludge_mass > 0 ? sludge_ra_bq / (sludge_mass * 1000) : 0;
+
+      return {
+        effective_removal,
+        total_solid_kg,
+        rows: [
+          {
+            type: "結垢 (Scales - 管壁內側)",
+            mass: scale_mass.toFixed(4),
+            totalActivity: scale_ra_bq.toFixed(2),
+            specificActivity: scale_specific.toFixed(2)
+          },
+          {
+            type: "污泥 (Sludges - 設備底部)",
+            mass: sludge_mass.toFixed(4),
+            totalActivity: sludge_ra_bq.toFixed(2),
+            specificActivity: sludge_specific.toFixed(2)
+          }
+        ]
+      };
+    }
+
+    function runSimulation() {
+      const params = {
+        ba_initial_mg_l: parseFloat(document.getElementById("ba_initial").value) || 0,
+        sr_initial_mg_l: parseFloat(document.getElementById("sr_initial").value) || 0,
+        ra226_initial_bq_l: parseFloat(document.getElementById("ra226_initial").value) || 0,
+        precipitation_fraction: parseFloat(document.getElementById("precip_fraction").value) || 0,
+        scale_attachment_ratio: parseFloat(document.getElementById("scale_ratio").value) || 0,
+        d_ba: parseFloat(document.getElementById("d_ba").value) || 0,
+        d_sr: parseFloat(document.getElementById("d_sr").value) || 0
+      };
+
+      const result = simulateRaCoprecipitation(params);
+      const tbody = document.getElementById("result-body");
+      tbody.innerHTML = result.rows
+        .map(
+          (row) => `
+          <tr>
+            <td>${row.type}</td>
+            <td>${row.mass}</td>
+            <td>${row.totalActivity}</td>
+            <td>${row.specificActivity}</td>
+          </tr>
+        `
+        )
+        .join("");
+
+      document.getElementById("meta-info").innerHTML = `
+        <span>總固相沉澱量：<strong>${result.total_solid_kg.toFixed(4)} kg/m³</strong></span>
+        <span>有效 ²²⁶Ra 共沉澱移除率：<strong>${(result.effective_removal * 100).toFixed(2)}%</strong></span>
+      `;
+    }
+
+    function resetDefaults() {
+      Object.entries(DEFAULTS).forEach(([key, val]) => {
+        document.getElementById(key).value = val;
+      });
+      runSimulation();
+    }
+
+    // 頁面載入與輸入變動時自動更新
+    document.querySelectorAll("input").forEach((input) => {
+      input.addEventListener("input", runSimulation);
+    });
+    window.addEventListener("DOMContentLoaded", runSimulation);
+  </script>
+</body>
+</html>
